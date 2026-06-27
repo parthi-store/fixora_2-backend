@@ -13,33 +13,32 @@ const routes = require('./routes/index');
 
 const app = express();
 const server = http.createServer(app);
-
-// Socket.io
+setupSocket(io);
+app.set('io', io);
 const allowedOrigins = [
   "http://localhost:3000",
   "https://verdant-tartufo-0c9854.netlify.app"
 ];
 
-// Socket.io
+// ✅ THEN USE IT
 const io = new Server(server, {
   cors: {
     origin: allowedOrigins,
-    methods: ['GET', 'POST'],
     credentials: true
   }
 });
 
-// Middleware
+
 app.use(cors({
-  origin: allowedOrigins,
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, origin);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
   credentials: true
 }));
-
-setupSocket(io);
-app.set('io', io);
-
-// Middleware
-app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:3000', credentials: true }));
 app.use(helmet());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
