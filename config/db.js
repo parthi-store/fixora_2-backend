@@ -1,3 +1,7 @@
+mongoose.connction.once('open',()=>{
+  console.log("DB: MANE:",mongoose.connection.name);
+});
+
 const mongoose = require('mongoose');
 
 const connectDB = async () => {
