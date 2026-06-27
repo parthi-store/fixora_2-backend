@@ -15,12 +15,25 @@ const app = express();
 const server = http.createServer(app);
 
 // Socket.io
+const allowedOrigins = [
+  "http://localhost:3000",
+  "https://verdant-tartufo-0c9854.netlify.app"
+];
+
+// Socket.io
 const io = new Server(server, {
   cors: {
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
-    methods: ['GET', 'POST']
+    origin: allowedOrigins,
+    methods: ['GET', 'POST'],
+    credentials: true
   }
 });
+
+// Middleware
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true
+}));
 
 setupSocket(io);
 app.set('io', io);
